@@ -1,15 +1,15 @@
 """AstrBot star：证据优先的个人认知档案入口。
 
-命令：
-/pa设主人         首次使用：绑定唯一主人（请在私聊执行）
-/pa设对象 名字   设置当前分析对象（默认"她"）
-/pa记 内容       记一条证据（来源=聊天）
-/pa反馈 内容     记一条反馈证据（来源=反馈）
-/pa时间线        查看最近 20 条证据
-/pa画像          从证据生成四层人物生境画像
-/pa分析 情境     分析当前情境：多假设心理 + 候选回复
-/pa确认 id       确认一条画像结论
-/pa驳回 id       驳回一条画像结论
+命令（斜杠 / 可省略）：
+pa设主人         首次使用：绑定唯一主人（请在私聊执行）
+pa设对象 名字   设置当前分析对象（默认"她"）
+pa记 内容       记一条证据（来源=聊天）
+pa反馈 内容     记一条反馈证据（来源=反馈）
+pa时间线        查看最近 20 条证据
+pa画像          从证据生成四层人物生境画像
+pa分析 情境     分析当前情境：多假设心理 + 候选回复
+pa确认 id       确认一条画像结论
+pa驳回 id       驳回一条画像结论
 """
 
 from __future__ import annotations
@@ -25,20 +25,20 @@ from .persona_archive.engine import PersonaEngine
 from .persona_archive.store import LAYERS, EvidenceStore
 
 HELP = (
-    "/pa设主人 | /pa设对象 名字 | /pa记 内容 | /pa反馈 内容 | "
-    "/pa时间线 | /pa画像 | /pa分析 情境 | /pa确认 id | /pa驳回 id"
+    "pa设主人 | pa设对象 名字 | pa记 内容 | pa反馈 内容 | pa时间线 | "
+    "pa画像 | pa分析 情境 | pa确认 id | pa驳回 id（斜杠 / 可省略）"
 )
 
 COMMANDS = {
-    "/pa设主人",
-    "/pa设对象",
-    "/pa记",
-    "/pa反馈",
-    "/pa时间线",
-    "/pa画像",
-    "/pa分析",
-    "/pa确认",
-    "/pa驳回",
+    "pa设主人",
+    "pa设对象",
+    "pa记",
+    "pa反馈",
+    "pa时间线",
+    "pa画像",
+    "pa分析",
+    "pa确认",
+    "pa驳回",
 }
 
 
@@ -181,7 +181,7 @@ class PersonaArchiveStar(star.Star):
     async def on_message(self, event: AstrMessageEvent):
         text = (event.message_str or "").strip()
         parts = text.split(maxsplit=1)
-        cmd = parts[0]
+        cmd = parts[0].lstrip("/")
         if cmd not in COMMANDS:
             return
         event.stop_event()
@@ -194,39 +194,39 @@ class PersonaArchiveStar(star.Star):
 
     async def _handle(self, text: str, event: AstrMessageEvent) -> str:
         parts = text.split(maxsplit=1)
-        cmd = parts[0]
+        cmd = parts[0].lstrip("/")
         arg = parts[1].strip() if len(parts) > 1 else ""
 
         sender = event.get_sender_id()
-        if cmd == "/pa设主人":
+        if cmd == "pa设主人":
             if self._owners and sender not in self._owners:
                 return "已锁定，只有主人可操作。"
             self._owners = {sender}
             _save_owners(self._owners)
             return f"已绑定主人：{sender}"
         if sender not in self._owners:
-            return f"未授权（你的 id: {sender}）。请先在私聊发送 /pa设主人 绑定主人。"
+            return f"未授权（你的 id: {sender}）。请先在私聊发送 pa设主人 绑定主人。"
 
-        if cmd == "/pa设对象":
+        if cmd == "pa设对象":
             self._target = arg or "她"
             _save_target(self._target)
             return f"当前对象：{self._target}"
 
         store = EvidenceStore(_db_path())
         with store:
-            if cmd == "/pa记":
+            if cmd == "pa记":
                 if not arg:
-                    return "用法：/pa记 内容"
+                    return "用法：pa记 内容"
                 ev = store.add(self._target, arg, source="聊天")
                 return f"已记 #{ev.id}"
 
-            if cmd == "/pa反馈":
+            if cmd == "pa反馈":
                 if not arg:
-                    return "用法：/pa反馈 内容"
+                    return "用法：pa反馈 内容"
                 ev = store.add(self._target, arg, source="反馈")
                 return f"已记反馈 #{ev.id}"
 
-            if cmd == "/pa时间线":
+            if cmd == "pa时间线":
                 rows = store.timeline(self._target, limit=20)
                 if not rows:
                     return "（无记录）"
@@ -236,15 +236,15 @@ class PersonaArchiveStar(star.Star):
                     lines.append(f"#{ev.id} ({ev.source}) {ev.text}{note}")
                 return chr(10).join(lines)
 
-            if cmd == "/pa确认":
+            if cmd == "pa确认":
                 c = store.set_claim_status(int(arg), "confirmed")
                 return f"已确认 #{c.id}"
 
-            if cmd == "/pa驳回":
+            if cmd == "pa驳回":
                 c = store.set_claim_status(int(arg), "rejected")
                 return f"已驳回 #{c.id}"
 
-            if cmd == "/pa画像":
+            if cmd == "pa画像":
                 engine = PersonaEngine(store, self._llm_fn(event))
                 result = await engine.generate(self._target)
                 if not result.claims:
@@ -254,9 +254,9 @@ class PersonaArchiveStar(star.Star):
                     text += chr(10) + f"（另有 {result.skipped} 条因无有效引用被跳过）"
                 return text
 
-            if cmd == "/pa分析":
+            if cmd == "pa分析":
                 if not arg:
-                    return "用法：/pa分析 情境"
+                    return "用法：pa分析 情境"
                 engine = PersonaEngine(store, self._llm_fn(event))
                 result = await engine.analyze(self._target, arg)
                 return _format_analysis(result)
