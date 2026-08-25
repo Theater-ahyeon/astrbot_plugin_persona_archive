@@ -180,6 +180,8 @@ class PersonaArchiveStar(star.Star):
     @filter.event_message_type(filter.EventMessageType.ALL)
     async def on_message(self, event: AstrMessageEvent):
         text = (event.message_str or "").strip()
+        if not text:
+            return
         parts = text.split(maxsplit=1)
         cmd = parts[0].lstrip("/")
         if cmd not in COMMANDS:
@@ -194,6 +196,8 @@ class PersonaArchiveStar(star.Star):
 
     async def _handle(self, text: str, event: AstrMessageEvent) -> str:
         parts = text.split(maxsplit=1)
+        if not parts:
+            return "未知命令。" + chr(10) + HELP
         cmd = parts[0].lstrip("/")
         arg = parts[1].strip() if len(parts) > 1 else ""
 
