@@ -4,6 +4,35 @@ AstrBot 插件：**证据优先**的个人认知档案。把关于某个真实�
 
 > 隐私红线：本仓库只有代码，不含任何人的数据。数据存使用者本机 SQLite。分析真实第三方属于敏感数据处理，请先取得知情同意、做到最小必要、可删除、目的限定。
 
+<!-- theater-ahyeon-readme-refresh: 2026-12-19 -->
+
+## At a glance
+
+AstrBot plugin: evidence-first personal persona archive
+
+| | |
+| --- | --- |
+| Primary technology | Project repository |
+| Default branch | `main` |
+| Local start | `See the sections below for the project-specific entry point.` |
+
+### Repository map
+
+```text
+main.py
+metadata.yaml
+persona_archive/
+README.md
+skills/
+sync_core.py
+tests/
+```
+
+### Documentation
+
+Continue with the detailed sections in this README.
+
+---
 ## 特性
 
 - **免命令**：内置 `persona-archive` 技能，自然语言即可使用（“她刚说累，我该怎么回？”）。
